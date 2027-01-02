@@ -1,0 +1,592 @@
+/* =========================================================================
+   SONGA SST · Asistente de Voz Holográfico (Capa PWA)
+   Estética corporativa SONGA (#003E59 / #007FB2) + HUD táctico cian (#00E5FF)
+   ========================================================================= */
+
+:root {
+  --sva-bg: rgba(4, 18, 34, 0.94);
+  --sva-card: rgba(7, 29, 52, 0.86);
+  --sva-accent: #00e5ff;
+  --sva-accent-2: #0ea5e9;
+  --sva-accent-soft: rgba(0, 229, 255, 0.14);
+  --sva-border: rgba(0, 229, 255, 0.34);
+  --sva-glow: rgba(0, 229, 255, 0.42);
+  --sva-emerald: #10b981;
+  --sva-amber: #f59e0b;
+  --sva-crimson: #ef4444;
+  --sva-text: #eaf7ff;
+  --sva-muted: #93bcd4;
+  --sva-dim: #5d87a3;
+}
+
+.sva-root.sva-alert {
+  --sva-accent: #ff4d4f;
+  --sva-accent-2: #f59e0b;
+  --sva-accent-soft: rgba(255, 77, 79, 0.16);
+  --sva-border: rgba(255, 77, 79, 0.5);
+  --sva-glow: rgba(255, 77, 79, 0.5);
+}
+
+.sva-root,
+.sva-root * {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* Botón flotante / Orbe Arc Reactor */
+.sva-fab-dock {
+  position: fixed;
+  right: 16px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 9400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sva-fab-pill {
+  background: rgba(3, 16, 30, 0.92);
+  color: var(--sva-text);
+  border: 1px solid var(--sva-border);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sva-fab-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px var(--sva-glow);
+}
+
+.sva-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sva-emerald);
+  box-shadow: 0 0 8px var(--sva-emerald);
+  flex-shrink: 0;
+}
+
+.sva-dot.listening {
+  background: var(--sva-accent);
+  box-shadow: 0 0 10px var(--sva-accent);
+  animation: svaPulse 1.1s infinite;
+}
+
+.sva-dot.alert {
+  background: var(--sva-crimson);
+  box-shadow: 0 0 10px var(--sva-crimson);
+  animation: svaPulse 0.9s infinite;
+}
+
+@keyframes svaPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.55; }
+}
+
+.sva-fab-mic {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--sva-border);
+  background: rgba(4, 21, 40, 0.94);
+  color: var(--sva-accent);
+  font-size: 1.05rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+  transition: all 0.2s ease;
+}
+
+.sva-fab-mic:hover,
+.sva-fab-mic.active {
+  background: rgba(0, 229, 255, 0.22);
+  box-shadow: 0 0 18px var(--sva-glow);
+  transform: scale(1.06);
+}
+
+.sva-orb-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--sva-accent);
+  background: radial-gradient(circle at 50% 45%, #073052 0%, #021120 75%);
+  box-shadow: 0 0 22px var(--sva-glow), inset 0 0 14px rgba(0, 229, 255, 0.25);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sva-orb-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 30px var(--sva-glow);
+}
+
+.sva-orb-btn canvas {
+  width: 52px;
+  height: 52px;
+  display: block;
+}
+
+/* Panel Lateral / Drawer Holográfico */
+.sva-drawer {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  width: 392px;
+  max-width: calc(100vw - 24px);
+  z-index: 9450;
+  background: var(--sva-bg);
+  border: 1px solid var(--sva-border);
+  border-radius: 18px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 54px rgba(0, 0, 0, 0.58), 0 0 28px rgba(0, 229, 255, 0.14);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--sva-text);
+}
+
+.sva-drawer.open {
+  display: flex;
+  animation: svaSlideIn 0.22s ease;
+}
+
+@keyframes svaSlideIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sva-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+  background: linear-gradient(90deg, rgba(0, 62, 89, 0.65), rgba(3, 18, 34, 0.9));
+  gap: 8px;
+}
+
+.sva-title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sva-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sva-title span.sva-tag {
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--sva-accent-soft);
+  color: var(--sva-accent);
+  border: 1px solid var(--sva-border);
+}
+
+.sva-sub {
+  font-size: 0.7rem;
+  color: var(--sva-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sva-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.sva-icon-btn {
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  background: rgba(2, 14, 28, 0.8);
+  color: var(--sva-text);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sva-icon-btn:hover {
+  border-color: var(--sva-accent);
+  background: var(--sva-accent-soft);
+}
+
+/* Reactor central compacto */
+.sva-stage {
+  padding: 10px 14px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.14);
+  background: radial-gradient(circle at 50% 35%, rgba(0, 229, 255, 0.1), transparent 72%);
+}
+
+.sva-reactor-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.sva-reactor-box {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.sva-reactor-box canvas {
+  width: 82px;
+  height: 82px;
+  display: block;
+}
+
+.sva-stage-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sva-state-line {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--sva-accent);
+  letter-spacing: 0.4px;
+}
+
+.sva-transcript {
+  font-size: 0.78rem;
+  color: var(--sva-text);
+  background: rgba(2, 12, 24, 0.8);
+  border: 1px dashed rgba(0, 229, 255, 0.25);
+  border-radius: 8px;
+  padding: 6px 9px;
+  min-height: 32px;
+  line-height: 1.3;
+}
+
+.sva-diag-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(2, 11, 22, 0.75);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  font-size: 0.68rem;
+  color: var(--sva-muted);
+}
+
+.sva-diag-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sva-diag-text.ok { color: #6ee7b7; }
+.sva-diag-text.warn { color: #fcd34d; }
+.sva-diag-text.err { color: #fca5a5; }
+
+.sva-meter {
+  width: 58px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sva-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00e5ff, #10b981, #f59e0b);
+}
+
+.sva-controls {
+  width: 100%;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sva-btn {
+  flex: 1;
+  min-width: 104px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  background: rgba(5, 22, 42, 0.88);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+
+.sva-btn.primary {
+  border-color: var(--sva-accent);
+  background: linear-gradient(135deg, rgba(0, 127, 178, 0.65), rgba(0, 229, 255, 0.25));
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.18);
+}
+
+.sva-btn.sentinel-on {
+  border-color: var(--sva-emerald);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.36), rgba(6, 95, 70, 0.45));
+}
+
+.sva-btn:hover {
+  filter: brightness(1.14);
+}
+
+/* Barra de accesos rápidos a módulos SST */
+.sva-quick-bar {
+  display: flex;
+  gap: 5px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.12);
+  background: rgba(2, 12, 24, 0.6);
+  scrollbar-width: none;
+}
+
+.sva-quick-bar::-webkit-scrollbar { display: none; }
+
+.sva-chip {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 229, 255, 0.24);
+  background: rgba(6, 26, 48, 0.82);
+  color: var(--sva-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sva-chip:hover {
+  border-color: var(--sva-accent);
+  background: var(--sva-accent-soft);
+}
+
+.sva-chip.danger {
+  border-color: rgba(239, 68, 68, 0.48);
+  color: #fecaca;
+  background: rgba(239, 68, 68, 0.14);
+}
+
+/* Chat y Bitácora */
+.sva-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sva-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 92%;
+}
+
+.sva-msg.user { align-self: flex-end; align-items: flex-end; }
+.sva-msg.assistant { align-self: flex-start; }
+
+.sva-msg-meta {
+  font-size: 0.62rem;
+  color: var(--sva-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.sva-bubble {
+  padding: 8px 11px;
+  border-radius: 11px;
+  font-size: 0.83rem;
+  line-height: 1.4;
+}
+
+.sva-msg.user .sva-bubble {
+  background: rgba(0, 127, 178, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #f0f9ff;
+}
+
+.sva-msg.assistant .sva-bubble {
+  background: var(--sva-card);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  color: var(--sva-text);
+}
+
+.sva-card {
+  margin-top: 6px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(2, 11, 22, 0.72);
+  border-left: 3px solid var(--sva-accent);
+  font-size: 0.78rem;
+}
+
+.sva-card-title {
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.sva-card ul {
+  margin: 0;
+  padding-left: 16px;
+  color: #cbe7f6;
+}
+
+.sva-card li {
+  margin-bottom: 2px;
+}
+
+/* Entrada de texto */
+.sva-form {
+  display: flex;
+  gap: 6px;
+  padding: 9px 11px;
+  border-top: 1px solid rgba(0, 229, 255, 0.16);
+  background: rgba(2, 10, 20, 0.9);
+}
+
+.sva-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+  background: rgba(4, 16, 30, 0.95);
+  color: #ffffff;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.sva-form input:focus {
+  border-color: var(--sva-accent);
+}
+
+.sva-form button {
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--sva-accent);
+  background: rgba(0, 127, 178, 0.65);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Vista de Ajustes dentro del drawer */
+.sva-settings {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sva-settings.open {
+  display: flex;
+}
+
+.sva-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sva-field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sva-text);
+}
+
+.sva-field small {
+  font-size: 0.69rem;
+  color: var(--sva-muted);
+  line-height: 1.3;
+}
+
+.sva-field input[type='text'],
+.sva-field select {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  background: rgba(2, 11, 22, 0.92);
+  color: #ffffff;
+  font-size: 0.82rem;
+}
+
+.sva-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(2, 11, 22, 0.72);
+  border: 1px solid rgba(0, 229, 255, 0.16);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 600px) {
+  .sva-fab-pill { display: none; }
+  .sva-drawer {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    top: calc(48px + env(safe-area-inset-top, 0px));
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}

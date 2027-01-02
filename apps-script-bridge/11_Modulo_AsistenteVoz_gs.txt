@@ -1,0 +1,68 @@
+// =================================================================
+// MÓDULO 11: PUENTE SERVIDOR ASISTENTE DE VOZ SST (GEMINI API)
+// Archivo sugerido en Google Apps Script: Modulo_AsistenteVoz.gs
+// Reutiliza GEMINI_API_KEY y llamarApiGeminiTexto() de Modulo_IA_SST
+// =================================================================
+
+function consultarAsistenteVozSST(payload) {
+  try {
+    const p = payload || {};
+    const token = (p.token || '').toString().trim();
+    const mensaje = (p.message || '').toString().trim();
+    const nombreAsistente = (p.assistantName || 'Centinela').toString().trim();
+    const historial = Array.isArray(p.history) ? p.history : [];
+
+    if (!mensaje) {
+      throw new Error('La consulta de voz está vacía.');
+    }
+
+    // Validar sesión activa si existe el validador del sistema
+    if (typeof validarSesionServidor_ === 'function' && token) {
+      validarSesionServidor_(token);
+    }
+
+    const props = PropertiesService.getScriptProperties();
+    const apiKey = (props.getProperty(typeof PROP_GEMINI_API_KEY !== 'undefined' ? PROP_GEMINI_API_KEY : 'GEMINI_API_KEY') || '').trim();
+    const modelo = (props.getProperty(typeof PROP_GEMINI_MODELO !== 'undefined' ? PROP_GEMINI_MODELO : 'GEMINI_MODELO_ACTIVO') || 'gemini-2.5-flash').trim();
+
+    if (!apiKey) {
+      return {
+        ok: false,
+        reply: 'Aún no hay una clave de Gemini configurada en el servidor SST.'
+      };
+    }
+
+    const instruccionSistema = [
+      'Eres ' + nombreAsistente + ', asistente ejecutivo de voz especializado en Seguridad y Salud en el Trabajo en Ecuador para SONGA.',
+      'Habla en español ecuatoriano profesional, fluido, cordial y directo, como un técnico senior de SST.',
+      'Nunca deletrees tu nombre ni siglas con puntos. Di "Decreto Ejecutivo 255", "Resolución 513 del IESS", "matriz Iper" y "equipos de protección personal" de forma natural.',
+      'No te presentes ni repitas lo que puedes hacer en cada respuesta; ve directo al punto en máximo 3 frases claras porque tu respuesta se leerá en voz alta.',
+      'Dominas Decreto Ejecutivo 255, Acuerdo Ministerial MDT-2024-196 (Anexo 3), Resolución IESS C.D. 513, Decisión 584, ISO 45001, SMETA, BAP, contratistas y trabajos de alto riesgo.'
+    ].join(' ');
+
+    const contexto = historial.slice(-4).map(function (h) {
+      return (h.role === 'assistant' ? 'Asistente: ' : 'Usuario: ') + String(h.text || '').slice(0, 300);
+    }).join('\n');
+
+    const promptFinal = contexto
+      ? ('Contexto reciente:\n' + contexto + '\n\nConsulta actual:\n' + mensaje)
+      : mensaje;
+
+    let respuesta = '';
+    if (typeof llamarApiGeminiTexto === 'function') {
+      respuesta = llamarApiGeminiTexto(apiKey, modelo, instruccionSistema, promptFinal, 420);
+    } else {
+      throw new Error('No se encontró llamarApiGeminiTexto en Modulo_IA_SST.');
+    }
+
+    return {
+      ok: true,
+      reply: String(respuesta || '').replace(/[*#_`]/g, '').trim()
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      error: e && e.message ? e.message : String(e)
+    };
+  }
+}

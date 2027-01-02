@@ -1,8 +1,10 @@
-const CACHE_NAME = 'sistema-control-sst-v4';
+const CACHE_NAME = 'sistema-control-sst-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './ms-onedrive-bridge.js',
+  './sst-voice-assistant.css',
+  './sst-voice-assistant.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

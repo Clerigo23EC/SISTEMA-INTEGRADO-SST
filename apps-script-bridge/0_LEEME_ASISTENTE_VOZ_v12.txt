@@ -1,0 +1,36 @@
+====================================================================
+SONGA SST v12.0 - PUENTE DEL ASISTENTE DE VOZ EN GOOGLE APPS SCRIPT
+====================================================================
+
+Tu PWA (https://clerigo23ec.github.io/SISTEMA-INTEGRADO-SST/) ya tiene
+el asistente de voz integrado y funcionando para normativas, IPER,
+checklists y emergencias.
+
+Estos 2 archivos OPCIONALES en Google Apps Script activan además:
+  1) Navegación por voz dentro de tus módulos reales (EPP, Contratistas,
+     IPER, Normativas, Accidentabilidad, Hallazgos, OneDrive y Razonador IA).
+  2) Respuestas inteligentes abiertas usando tu misma GEMINI_API_KEY
+     guardada en el servidor (sin exponerla en los navegadores).
+
+PASO 1: AGREGAR 2 ARCHIVOS EN GOOGLE APPS SCRIPT
+--------------------------------------------------------------------
+1. Haz clic en "+" -> "Secuencia de comandos" (Script):
+   - Nombre exacto: Modulo_AsistenteVoz
+   - Pega todo el contenido de: 11_Modulo_AsistenteVoz_gs.txt
+
+2. Haz clic en "+" -> "HTML":
+   - Nombre exacto: JS_AsistenteVoz
+   - Pega todo el contenido de: 12_JS_AsistenteVoz_html.txt
+
+PASO 2: AGREGAR 1 LÍNEA EN TU ARCHIVO "Index" (HTML)
+--------------------------------------------------------------------
+3. Abre tu archivo existente "Index" (HTML), ve al final y justo debajo de:
+     <?!= include('JS_OneDrive'); ?>
+   agrega esta línea:
+     <?!= include('JS_AsistenteVoz'); ?>
+
+PASO 3: PUBLICAR NUEVA VERSIÓN (MISMA URL /exec)
+--------------------------------------------------------------------
+4. "Implementar" -> "Administrar implementaciones" -> ícono LÁPIZ (Editar)
+   -> Versión: "Nueva versión" (ej. "v12.0 Puente Asistente Voz SST")
+   -> "Implementar".

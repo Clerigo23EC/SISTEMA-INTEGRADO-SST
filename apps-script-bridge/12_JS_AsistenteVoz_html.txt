@@ -1,0 +1,116 @@
+<script>
+// =================================================================
+// MÓDULO 12: CLIENTE PUENTE ASISTENTE DE VOZ SST (SONGA_VOICE_BRIDGE)
+// Archivo sugerido en Google Apps Script: JS_AsistenteVoz.html
+// Incluir en Index.html justo debajo de <?!= include('JS_OneDrive'); ?>
+// =================================================================
+(function () {
+  const VOICE_CHANNEL = 'SONGA_VOICE_BRIDGE';
+  const ALLOWED_PARENT_REGEX = /^https:\/\/clerigo23ec\.github\.io$|^http:\/\/localhost(:\d+)?$|^http:\/\/127\.0\.0\.1(:\d+)?$/i;
+
+  function responderPadre(source, origin, reqId, ok, data, error) {
+    try {
+      source.postMessage({
+        channel: VOICE_CHANNEL,
+        type: 'RESPONSE',
+        reqId: reqId,
+        ok: ok,
+        data: data || null,
+        error: error || null
+      }, origin);
+    } catch (_e) {}
+  }
+
+  function ejecutarNavegacion(modulo) {
+    // Verificar si el usuario ya inició sesión en el aplicativo
+    const secApp = document.getElementById('seccionApp');
+    if (secApp && window.getComputedStyle(secApp).display === 'none') {
+      throw new Error('Primero inicia sesión en el Sistema de Control SST.');
+    }
+
+    if (modulo === 'razonador_ia') {
+      if (typeof abrirModalRazonadorIA === 'function') {
+        abrirModalRazonadorIA(-1);
+        return { opened: 'razonador_ia' };
+      }
+      throw new Error('El Razonador IA no está disponible para este usuario.');
+    }
+
+    if (modulo === 'hallazgos_cond') {
+      if (typeof cambiarModulo === 'function') cambiarModulo('acc');
+      if (typeof cambiarVistaHallazgos === 'function') cambiarVistaHallazgos('cond');
+      return { opened: 'hallazgos_cond' };
+    }
+
+    const validos = ['epp', 'acc', 'norm', 'cont', 'iper', 'onedrive', 'ext'];
+    if (validos.indexOf(modulo) !== -1 && typeof cambiarModulo === 'function') {
+      cambiarModulo(modulo);
+      return { opened: modulo };
+    }
+
+    throw new Error('Módulo no encontrado: ' + modulo);
+  }
+
+  window.addEventListener('message', function (event) {
+    if (!event || !event.data || event.data.channel !== VOICE_CHANNEL) return;
+    if (event.data.type !== 'COMMAND') return;
+    if (!ALLOWED_PARENT_REGEX.test(event.origin || '')) return;
+
+    const reqId = event.data.reqId;
+    const action = event.data.action;
+    const payload = event.data.payload || {};
+
+    if (action === 'PING') {
+      responderPadre(event.source, event.origin, reqId, true, { ready: true });
+      return;
+    }
+
+    if (action === 'NAVIGATE_MODULE') {
+      try {
+        const res = ejecutarNavegacion(payload.module);
+        responderPadre(event.source, event.origin, reqId, true, res);
+      } catch (err) {
+        responderPadre(event.source, event.origin, reqId, false, null, err.message || String(err));
+      }
+      return;
+    }
+
+    if (action === 'ASK_GEMINI_SST') {
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        responderPadre(event.source, event.origin, reqId, false, null, 'Servidor Apps Script no disponible.');
+        return;
+      }
+      const tokenActual = (typeof tokenSesionActivo !== 'undefined' && tokenSesionActivo) ? tokenSesionActivo : '';
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.ok && res.reply) {
+            responderPadre(event.source, event.origin, reqId, true, { reply: res.reply });
+          } else {
+            responderPadre(event.source, event.origin, reqId, false, null, (res && res.error) || 'Sin respuesta de Gemini.');
+          }
+        })
+        .withFailureHandler(function (err) {
+          responderPadre(event.source, event.origin, reqId, false, null, (err && err.message) || 'Error consultando Gemini.');
+        })
+        .consultarAsistenteVozSST({
+          message: payload.message || '',
+          assistantName: payload.assistantName || 'Centinela',
+          history: payload.history || [],
+          token: tokenActual
+        });
+      return;
+    }
+
+    responderPadre(event.source, event.origin, reqId, false, null, 'Acción no reconocida: ' + action);
+  });
+
+  // Anunciar disponibilidad al contenedor PWA
+  window.addEventListener('load', function () {
+    if (window.top && window.top !== window) {
+      try {
+        window.top.postMessage({ channel: VOICE_CHANNEL, type: 'READY' }, '*');
+      } catch (_e) {}
+    }
+  });
+})();
+</script>
